@@ -26,27 +26,26 @@ final class FarnellSearchTest extends TestCase
     public function testTheAnswerBecomesOffersWithThePriceOfTheBreakTheQuantityReaches(): void
     {
         $answer = json_decode((string) file_get_contents(__DIR__ . '/fixtures/keyword-bc547c.json'), true);
-        $offers = FarnellSearch::offers($answer, 25);
+        $offers = FarnellSearch::offers($answer);
 
         self::assertCount(2, $offers);
-        self::assertSame(['Farnell', '1574381', 'ONSEMI', 'BC547CTA', 8312, '0.129', 'EUR'], [$offers[0]['merchant'], $offers[0]['number'], $offers[0]['maker'], $offers[0]['maker_number'], $offers[0]['stock'], $offers[0]['price'], $offers[0]['currency']]);
+        self::assertSame(['Farnell', '1574381', 'ONSEMI', 'BC547CTA', 8312, [[1, 0.2], [10, 0.129], [100, 0.0626]], 'EUR'], [$offers[0]['merchant'], $offers[0]['number'], $offers[0]['maker'], $offers[0]['maker_number'], $offers[0]['stock'], $offers[0]['breaks'], $offers[0]['currency']]);
         self::assertSame('https://de.farnell.com/search?st=1574381', $offers[0]['url']);
-        self::assertSame('0.20', FarnellSearch::offers($answer, 1)[0]['price']);
-        self::assertSame([10, '0.0771'], [$offers[1]['min'], $offers[1]['price']]);
+        self::assertSame([10, [[10, 0.0771]]], [$offers[1]['min'], $offers[1]['breaks']]);
     }
 
     public function testAnOrderCodeAnswerHasItsOwnName(): void
     {
         $answer = json_decode((string) file_get_contents(__DIR__ . '/fixtures/keyword-bc547c.json'), true);
 
-        self::assertSame('1574381', FarnellSearch::offers(['premierFarnellPartNumberReturn' => $answer['keywordSearchReturn']], 1)[0]['number']);
-        self::assertSame([], FarnellSearch::offers(['keywordSearchReturn' => ['numberOfResults' => 0]], 1));
+        self::assertSame('1574381', FarnellSearch::offers(['premierFarnellPartNumberReturn' => $answer['keywordSearchReturn']])[0]['number']);
+        self::assertSame([], FarnellSearch::offers(['keywordSearchReturn' => ['numberOfResults' => 0]]));
     }
 
     public function testAFaultIsARefusal(): void
     {
         $this->expectExceptionMessage('refused: Invalid API key');
-        FarnellSearch::offers(['Fault' => ['Code' => ['Value' => 'Receiver'], 'Reason' => ['Text' => 'Invalid API key']]], 1);
+        FarnellSearch::offers(['Fault' => ['Code' => ['Value' => 'Receiver'], 'Reason' => ['Text' => 'Invalid API key']]]);
     }
 
     public function testTheCurrencyFollowsTheStore(): void

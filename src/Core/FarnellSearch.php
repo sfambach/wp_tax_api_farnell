@@ -68,9 +68,9 @@ final class FarnellSearch
     /**
      * @param array<string, mixed> $answer the decoded JSON; keyword, order code and maker number searches name their
      *                                     result differently, each with `products`
-     * @return list<array{merchant: string, number: string, maker: string, maker_number: string, description: string, stock: int, price: string|null, currency: string, min: int, mult: int, url: string}>
+     * @return list<array{merchant: string, number: string, maker: string, maker_number: string, description: string, stock: int, breaks: list<array{0: int, 1: float|int|string}>, currency: string, min: int, mult: int, url: string}>
      */
-    public static function offers(array $answer, int $quantity, string $store = self::STORE): array
+    public static function offers(array $answer, string $store = self::STORE): array
     {
         if (($error = self::errorText($answer)) !== null) {
             throw FarnellApiError::refused($error);
@@ -111,7 +111,7 @@ final class FarnellSearch
                 'maker_number' => trim((string) ($product['translatedManufacturerPartNumber'] ?? '')),
                 'description'  => trim((string) ($product['displayName'] ?? '')),
                 'stock'        => (int) $stock,
-                'price'        => PriceBreaks::pick($breaks, $quantity),
+                'breaks'       => $breaks,
                 'currency'     => $breaks === [] ? '' : self::currencyOf($store),
                 'min'          => max(1, (int) ($product['translatedMinimumOrderQuality'] ?? 1)),
                 'mult'         => max(1, (int) ($product['orderMultiple'] ?? 1)),

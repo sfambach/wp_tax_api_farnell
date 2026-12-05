@@ -2,12 +2,12 @@
 
 Farnell connection for the [Taxonomy Modeller](https://github.com/sfambach/wp-taxonomy-modeler) (WordPress plugin).
 
-**Status 0.0.1 (needs the modeller with D-1713, the limited HTTP port):**
+**Status 0.0.1 (needs modeller 0.2.343: limited HTTP port D-1713 and `StoredSecrets`; Taxmod Stock with `breaks` (Lager #347)):**
 
 - **Search API** (element14 Product Search API): with an API key from partner.element14.com (free; 2 calls a second, 1000 a day) — tab «Farnell», stored encrypted in the modeller's vault, or `TAXFARNELL_API_KEY` in
   wp-config.php — the purchasing page «Einkauf» of [Taxmod Stock](https://github.com/sfambach/wp_tax_stock) shows
   Farnell offers per position beside those of the other suppliers (filter `taxmod_supplier_offers`, D-1027 E6): number,
-  maker and maker number, stock, minimum quantity and the price of the break the quantity reaches. Store de.farnell.com, prices in euro. A Farnell order code (digits only) is looked up exactly, anything else by keyword.
+  maker and maker number, stock, minimum quantity and the price breaks as read (Taxmod Stock picks the break for the quantity bought). Store de.farnell.com, prices in euro. A Farnell order code (digits only) is looked up exactly, anything else by keyword.
   A search is kept for an hour; every call goes through the modeller's limited HTTP port (D-1713: at most 2 calls a second and 1000 a day). The tab has a test search.
 - **Not yet:** cart and order history.
 

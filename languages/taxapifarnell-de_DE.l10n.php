@@ -20,7 +20,7 @@ return [
         'No Farnell API key stored.'                                                                                                                  => 'Kein Farnell-API-Schlüssel gespeichert.',
         'Nothing found.'                                                                                                                              => 'Nichts gefunden.',
         'Nothing to search for.'                                                                                                                      => 'Nichts zu suchen.',
-        'Price (1 pc)'                                                                                                                                => 'Preis (1 Stk.)',
+        'Price breaks'                                                                                                                                => 'Preisstaffel',
         'Register at partner.element14.com and request a key for the Product Search API (free).'                                                      => 'Auf partner.element14.com registrieren und einen Schlüssel für die Product Search API anfordern (kostenlos).',
         'Search'                                                                                                                                      => 'Suchen',
         'Test search'                                                                                                                                 => 'Testsuche',
@@ -31,6 +31,5 @@ return [
         'stored — leave empty to keep it'                                                                                                             => 'gespeichert — leer lassen, um ihn zu behalten',
         'The %s calls of today are used up; searches made before still show.' => 'Die %s Abfragen von heute sind aufgebraucht; frühere Suchen werden weiter angezeigt.',
         'Too many calls just now; the supplier is left alone for a minute.' => 'Gerade zu viele Abfragen; der Händler wird eine Minute in Ruhe gelassen.',
-        'The Taxonomy Modeller has no call limits yet (D-1713); update it first.' => 'Der Taxonomy Modeller hat noch keine Abfrage-Limits (D-1713); bitte zuerst aktualisieren.',
     ],
 ];

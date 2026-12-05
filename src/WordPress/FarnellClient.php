@@ -2,8 +2,11 @@
 
 namespace TaxApiFarnell\WordPress;
 
+use Taxmod\Core\Http\CallLimit;
 use Taxmod\Core\Http\HttpRequest;
 use Taxmod\Core\Http\HttpTransport;
+use Taxmod\WordPress\Http\WpHttpTransport;
+use Taxmod\WordPress\Import\StoredSecrets;
 use TaxApiFarnell\Core\FarnellApiError;
 use TaxApiFarnell\Core\FarnellSearch;
 
@@ -15,33 +18,42 @@ final class FarnellClient
 {
     private const CACHE = 3600;
 
-    public function __construct(private readonly StoredKey $key = new StoredKey(), private readonly ?HttpTransport $transport = null)
+    private readonly HttpTransport $transport;
+
+    public function __construct(private readonly StoredSecrets $keys, ?HttpTransport $transport = null)
     {
+        // D-1713: the supplier's limits on the modeller's port; no brake of the module's own.
+        $this->transport = $transport ?? WpHttpTransport::limited(
+            static fn (string $reason): \Throwable => FarnellApiError::unreachable($reason),
+            CallLimit::perSecond('farnell', 2, 1000),
+            static fn (string $why, CallLimit $limit): \Throwable => $why === 'day' ? FarnellApiError::dayUsed($limit->perDay) : FarnellApiError::busy(),
+            timeout: 15,
+        );
     }
 
     /**
      * @return list<array<string, mixed>> offers, see {@see FarnellSearch::offers()}
      */
-    public function search(string $query, int $quantity): array
+    public function search(string $query): array
     {
-        $key    = $this->key->key() ?? throw FarnellApiError::noKey();
+        $key    = ($this->keys->values()[0] ?? null) ?? throw FarnellApiError::noKey();
         $cache  = 'taxfarnell_s_' . md5(FarnellSearch::STORE . '|' . trim($query));
         $answer = get_transient($cache);
 
         if (! is_array($answer)) {
-            $response = ($this->transport ?? Transport::make())->send(new HttpRequest('GET', FarnellSearch::url($query, $key), ['Accept' => 'application/json']));
+            $response = $this->transport->send(new HttpRequest('GET', FarnellSearch::url($query, $key), ['Accept' => 'application/json']));
             $answer   = $response->json();
 
             if ($answer === []) {
                 throw in_array($response->status, [401, 403], true) ? FarnellApiError::refused('HTTP ' . $response->status) : FarnellApiError::unreachable('HTTP ' . $response->status);
             }
 
-            $offers = FarnellSearch::offers($answer, max(1, $quantity));
+            $offers = FarnellSearch::offers($answer);
             set_transient($cache, $answer, self::CACHE);
 
             return $offers;
         }
 
-        return FarnellSearch::offers($answer, max(1, $quantity));
+        return FarnellSearch::offers($answer);
     }
 }

@@ -29,5 +29,6 @@ return [
         'The stored key no longer opens — the salts in wp-config.php changed. Enter it again.'                                                        => 'Der gespeicherte Schlüssel lässt sich nicht mehr öffnen — die Salts in wp-config.php haben sich geändert. Bitte neu eingeben.',
         'needs the Taxonomy Modeller %s or later.'                                                                                                    => 'braucht den Taxonomy Modeller ab %s.',
         'stored — leave empty to keep it'                                                                                                             => 'gespeichert — leer lassen, um ihn zu behalten',
+        'The %s calls of today are used up; searches made before still show.' => 'Die %s Abfragen von heute sind aufgebraucht; frühere Suchen werden weiter angezeigt.',
     ],
 ];

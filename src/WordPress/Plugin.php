@@ -153,6 +153,8 @@ final class Plugin
         return match ($e->reason) {
             'no_key'      => __('No Farnell API key stored.', 'taxapifarnell'),
             'empty_query' => __('Nothing to search for.', 'taxapifarnell'),
+            /* translators: %s: the calls allowed per day */
+            'day_used'    => sprintf(__('The %s calls of today are used up; searches made before still show.', 'taxapifarnell'), $e->detail),
             /* translators: %s: Farnell's message */
             'refused'     => sprintf(__('Farnell refused: %s', 'taxapifarnell'), $e->detail),
             /* translators: %s: the transport error */

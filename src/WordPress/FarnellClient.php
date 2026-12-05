@@ -27,6 +27,7 @@ final class FarnellClient
         $answer = get_transient($cache);
 
         if (! is_array($answer)) {
+            Throttle::before();
             $response = wp_remote_get(FarnellSearch::url($query, $key), ['timeout' => 15, 'headers' => ['Accept' => 'application/json']]);
 
             if (is_wp_error($response)) {

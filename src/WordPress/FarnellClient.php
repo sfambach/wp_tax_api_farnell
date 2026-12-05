@@ -2,18 +2,20 @@
 
 namespace TaxApiFarnell\WordPress;
 
+use Taxmod\Core\Http\HttpRequest;
+use Taxmod\Core\Http\HttpTransport;
 use TaxApiFarnell\Core\FarnellApiError;
 use TaxApiFarnell\Core\FarnellSearch;
 
 /**
- * The calls to element14 over WordPress HTTP. A search is kept for an hour per query, so the purchasing page does not ask
- * again on every reload (1000 calls a day).
+ * The calls to element14 over the modeller's limited port (D-1713). A search is kept for an hour per query, so the
+ * purchasing page does not ask again on every reload.
  */
 final class FarnellClient
 {
     private const CACHE = 3600;
 
-    public function __construct(private readonly StoredKey $key = new StoredKey())
+    public function __construct(private readonly StoredKey $key = new StoredKey(), private readonly ?HttpTransport $transport = null)
     {
     }
 
@@ -27,18 +29,11 @@ final class FarnellClient
         $answer = get_transient($cache);
 
         if (! is_array($answer)) {
-            Throttle::before();
-            $response = wp_remote_get(FarnellSearch::url($query, $key), ['timeout' => 15, 'headers' => ['Accept' => 'application/json']]);
+            $response = ($this->transport ?? Transport::make())->send(new HttpRequest('GET', FarnellSearch::url($query, $key), ['Accept' => 'application/json']));
+            $answer   = $response->json();
 
-            if (is_wp_error($response)) {
-                throw FarnellApiError::unreachable($response->get_error_message());
-            }
-
-            $code   = (int) wp_remote_retrieve_response_code($response);
-            $answer = json_decode((string) wp_remote_retrieve_body($response), true);
-
-            if (! is_array($answer)) {
-                throw $code === 403 || $code === 401 ? FarnellApiError::refused('HTTP ' . $code) : FarnellApiError::unreachable('HTTP ' . $code);
+            if ($answer === []) {
+                throw in_array($response->status, [401, 403], true) ? FarnellApiError::refused('HTTP ' . $response->status) : FarnellApiError::unreachable('HTTP ' . $response->status);
             }
 
             $offers = FarnellSearch::offers($answer, max(1, $quantity));

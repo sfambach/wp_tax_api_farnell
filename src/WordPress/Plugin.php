@@ -62,6 +62,11 @@ final class Plugin
     public static function offers(mixed $offers, string $query, int $quantity = 1): array
     {
         $offers = is_array($offers) ? $offers : [];
+
+        // D-1713: without the modeller's limited port no call goes out unbraked.
+        if (! Transport::available()) {
+            return $offers;
+        }
         $key    = new StoredKey();
 
         if ($key->key() === null) {
@@ -103,6 +108,10 @@ final class Plugin
 
         if ($query === '' || $key->key() === null) {
             return $html;
+        }
+
+        if (! Transport::available()) {
+            return $html . '<div class="notice notice-warning inline"><p>' . esc_html__('The Taxonomy Modeller has no call limits yet (D-1713); update it first.', 'taxapifarnell') . '</p></div>';
         }
 
         try {
@@ -154,6 +163,7 @@ final class Plugin
             'no_key'      => __('No Farnell API key stored.', 'taxapifarnell'),
             'empty_query' => __('Nothing to search for.', 'taxapifarnell'),
             /* translators: %s: the calls allowed per day */
+            'busy'        => __('Too many calls just now; the supplier is left alone for a minute.', 'taxapifarnell'),
             'day_used'    => sprintf(__('The %s calls of today are used up; searches made before still show.', 'taxapifarnell'), $e->detail),
             /* translators: %s: Farnell's message */
             'refused'     => sprintf(__('Farnell refused: %s', 'taxapifarnell'), $e->detail),

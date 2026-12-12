@@ -17,7 +17,7 @@ use TaxApiFarnell\Core\FarnellApiError;
  */
 final class Plugin
 {
-    public const VERSION = '0.0.1';
+    public const VERSION = '0.0.2';
     /**
      * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot
      * drift. A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
@@ -98,7 +98,7 @@ final class Plugin
                 . '</td></tr></tbody></table>';
 
         $query = isset($_GET['taxapifarnell_test']) ? sanitize_text_field(wp_unslash((string) $_GET['taxapifarnell_test'])) : '';
-        $html .= '<h3>' . esc_html__('Test search', 'taxapifarnell') . '</h3><p>' . ListPage::field(InputKind::Line, '', $query, ['id' => 'taxapifarnell_test', 'placeholder' => 'BC547C · 1574381']) . ' '
+        $html .= '<h3>' . esc_html__('Test search', 'taxapifarnell') . '</h3><p>' . ListPage::field(InputKind::Line, '', $query === '' ? 'BC547' : $query, ['id' => 'taxapifarnell_test', 'placeholder' => 'BC547C · 1574381']) . ' '
             . ListPage::button(__('Search', 'taxapifarnell'), action: 'taxapifarnell-test') . '</p>';
         // D-1661: the button's act is the page again with the part number (assets/test-search.js), not the settings form.
         wp_enqueue_script('taxapifarnell-test-search', plugins_url('assets/test-search.js', dirname(__DIR__, 2) . '/wp-tax-api-farnell.php'), [], self::VERSION, true);

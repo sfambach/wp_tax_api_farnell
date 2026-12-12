@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Taxmod Farnell
  * Description:       Farnell for the Taxonomy Modeller: searches parts over the Farnell (element14) Product Search API for the purchasing page.
- * Version:           0.0.1
+ * Version:           0.0.2
  * Requires at least: 6.9
  * Requires PHP:      8.2
  * Author:            Stefan Fambach (SteFam), Claude (Anthropic AI)

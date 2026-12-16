@@ -17,7 +17,7 @@ use TaxApiFarnell\Core\FarnellApiError;
  */
 final class Plugin
 {
-    public const VERSION = '0.0.2';
+    public const VERSION = '0.0.3';
     /**
      * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot
      * drift. A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
@@ -145,7 +145,8 @@ final class Plugin
             return true;
         }
 
-        $key->save(is_string($post['taxapifarnell_key'] ?? null) ? trim(sanitize_text_field($post['taxapifarnell_key'])) : '');
+        // Stefan 16.12. «landet im Nirvana»: StoredSecrets::save takes a list; a bare string stopped admin-post with a TypeError.
+        $key->save([is_string($post['taxapifarnell_key'] ?? null) ? trim(sanitize_text_field($post['taxapifarnell_key'])) : '']);
 
         return $key->values() !== null;
     }

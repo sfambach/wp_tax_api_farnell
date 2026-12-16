@@ -17,7 +17,7 @@ use TaxApiFarnell\Core\FarnellApiError;
  */
 final class Plugin
 {
-    public const VERSION = '0.0.4';
+    public const VERSION = '0.0.5';
     /**
      * The oldest modeller this release stands on (U3, W1-07): the gate asks it and the notice names it, so the two cannot
      * drift. A plain string — read before the modeller is loaded, it must name none of its classes (outage of 26.11.2026).
@@ -91,11 +91,10 @@ final class Plugin
 
         $html .= $key->fromConstant()
             ? '<p>' . esc_html__('The key comes from TAXFARNELL_API_KEY in wp-config.php.', 'taxapifarnell') . '</p>'
-            : '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="taxapifarnell_key">' . esc_html__('API key', 'taxapifarnell') . '</label></th><td>'
-                . ListPage::field(InputKind::Secret, 'taxapifarnell_key', '', ['id' => 'taxapifarnell_key', 'size' => 40, 'placeholder' => $key->isStored() ? __('stored — leave empty to keep it', 'taxapifarnell') : ''])
-                . '<p class="description">' . esc_html__('From partner.element14.com (free registration, Product Search API). It is stored encrypted.', 'taxapifarnell') . '</p>'
-                . ($key->isStored() ? '<p><label>' . ListPage::field(InputKind::Flag, 'taxapifarnell_forget') . ' ' . esc_html__('Delete the stored key', 'taxapifarnell') . '</label></p>' : '')
-                . '</td></tr></tbody></table>';
+            : ListPage::settings([
+                ['label' => __('API key', 'taxapifarnell'), 'control' => ListPage::field(InputKind::Secret, 'taxapifarnell_key', '', ['id' => 'taxapifarnell_key', 'size' => 40, 'placeholder' => $key->isStored() ? __('stored — leave empty to keep it', 'taxapifarnell') : '']), 'for' => 'taxapifarnell_key', 'hint' => __('From partner.element14.com (free registration, Product Search API). It is stored encrypted.', 'taxapifarnell')],
+                ...($key->isStored() ? [['label' => __('Delete the stored key', 'taxapifarnell'), 'control' => ListPage::field(InputKind::Flag, 'taxapifarnell_forget')]] : []),
+            ]);
 
         $query = isset($_GET['taxapifarnell_test']) ? sanitize_text_field(wp_unslash((string) $_GET['taxapifarnell_test'])) : '';
         $html .= '<h3>' . esc_html__('Test search', 'taxapifarnell') . '</h3><p>' . ListPage::field(InputKind::Line, '', $query === '' ? 'BC547' : $query, ['id' => 'taxapifarnell_test', 'placeholder' => 'BC547C · 1574381']) . ' '

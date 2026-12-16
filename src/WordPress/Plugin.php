@@ -113,17 +113,17 @@ final class Plugin
             return $html . '<div class="notice notice-error inline"><p>' . esc_html(self::message($e)) . '</p></div>';
         }
 
-        $rows = '';
+        $rows = [];
 
         foreach (array_slice($offers, 0, 5) as $offer) {
-            $rows .= '<tr><td><a href="' . esc_url((string) $offer['url']) . '" target="_blank" rel="noopener">' . esc_html((string) $offer['number']) . '</a></td><td>'
-                . esc_html($offer['maker'] . ' ' . $offer['maker_number']) . '</td><td>' . esc_html((string) $offer['description']) . '</td><td>'
-                . esc_html((string) $offer['stock']) . '</td><td>' . esc_html(self::breaks($offer)) . '</td></tr>';
+            $rows[] = [$offer['url'] === '' ? esc_html((string) $offer['number']) : \Taxmod\WordPress\Admin\Link::to((string) $offer['url'], (string) $offer['number']),
+                esc_html(trim($offer['maker'] . ' ' . $offer['maker_number'])), esc_html((string) $offer['description']),
+                esc_html((string) $offer['stock']), esc_html(self::breaks($offer))];
         }
 
-        return $html . '<table class="widefat striped"><thead><tr><th>' . esc_html__('Farnell no.', 'taxapifarnell') . '</th><th>' . esc_html__('Maker', 'taxapifarnell') . '</th><th>'
-            . esc_html__('Description', 'taxapifarnell') . '</th><th>' . esc_html__('In stock', 'taxapifarnell') . '</th><th>' . esc_html__('Price breaks', 'taxapifarnell') . '</th></tr></thead><tbody>'
-            . ($rows === '' ? '<tr><td colspan="5">' . esc_html__('Nothing found.', 'taxapifarnell') . '</td></tr>' : $rows) . '</tbody></table>';
+        // One table for every module's test search (D-1665): the shared grid, not a table of its own.
+        return $html . ListPage::grid([[__('Farnell no.', 'taxapifarnell')], [__('Maker', 'taxapifarnell')], [__('Description', 'taxapifarnell')],
+            [__('In stock', 'taxapifarnell')], [__('Price breaks', 'taxapifarnell')]], $rows, __('Nothing found.', 'taxapifarnell'));
     }
 
     /**

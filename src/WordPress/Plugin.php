@@ -145,7 +145,8 @@ final class Plugin
             return true;
         }
 
-        $key->save(is_string($post['taxapifarnell_key'] ?? null) ? trim(sanitize_text_field($post['taxapifarnell_key'])) : '');
+        // Stefan 16.12. «landet im Nirvana»: StoredSecrets::save takes a list; a bare string stopped admin-post with a TypeError.
+        $key->save([is_string($post['taxapifarnell_key'] ?? null) ? trim(sanitize_text_field($post['taxapifarnell_key'])) : '']);
 
         return $key->values() !== null;
     }

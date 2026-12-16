@@ -122,7 +122,7 @@ final class Plugin
         }
 
         // One table for every module's test search (D-1665): the shared grid, not a table of its own.
-        return $html . ListPage::grid([[__('Farnell no.', 'taxapifarnell')], [__('Maker', 'taxapifarnell')], [__('Description', 'taxapifarnell')],
+        return $html . \Taxmod\WordPress\Admin\Table::plain([[__('Farnell no.', 'taxapifarnell')], [__('Maker', 'taxapifarnell')], [__('Description', 'taxapifarnell')],
             [__('In stock', 'taxapifarnell')], [__('Price breaks', 'taxapifarnell')]], $rows, __('Nothing found.', 'taxapifarnell'));
     }
 

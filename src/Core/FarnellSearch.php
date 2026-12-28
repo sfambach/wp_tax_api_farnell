@@ -113,6 +113,8 @@ final class FarnellSearch
                 'stock'        => (int) $stock,
                 'breaks'       => $breaks,
                 'currency'     => $breaks === [] ? '' : self::currencyOf($store),
+                // Lager 28.12. (cost price with tax): the Product Search API quotes without VAT.
+                'net'          => true,
                 'min'          => max(1, (int) ($product['translatedMinimumOrderQuality'] ?? 1)),
                 'mult'         => max(1, (int) ($product['orderMultiple'] ?? 1)),
                 'url'          => 'https://' . $store . '/search?st=' . rawurlencode($sku),

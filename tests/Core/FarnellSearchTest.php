@@ -30,6 +30,8 @@ final class FarnellSearchTest extends TestCase
 
         self::assertCount(2, $offers);
         self::assertSame(['Farnell', '1574381', 'ONSEMI', 'BC547CTA', 8312, [[1, 0.2], [10, 0.129], [100, 0.0626]], 'EUR'], [$offers[0]['merchant'], $offers[0]['number'], $offers[0]['maker'], $offers[0]['maker_number'], $offers[0]['stock'], $offers[0]['breaks'], $offers[0]['currency']]);
+        // Lager 28.12.: the price comes without VAT, the comparison puts it on.
+        self::assertTrue($offers[0]['net']);
         self::assertSame('https://de.farnell.com/search?st=1574381', $offers[0]['url']);
         self::assertSame([10, [[10, 0.0771]]], [$offers[1]['min'], $offers[1]['breaks']]);
     }

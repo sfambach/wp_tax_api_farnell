@@ -43,7 +43,7 @@ final class Plugin
                 return;
             }
 
-            add_filter('taxmod_supplier_offers', [self::class, 'offers'], 10, 2);
+            add_filter('taxmod_supplier_offers', [self::class, 'offers'], 10, 4);
             add_filter('taxmod_config_tabs', static fn (array $tabs): array => $tabs + [self::TAB => [
                 'title'   => 'Farnell',
                 'version' => self::VERSION,
@@ -55,15 +55,40 @@ final class Plugin
     }
 
     /**
+     * Stefan 30.12. «habe als Shop nur TME ausgewiesen, dann sollte er auch nur TME suchen», for every shop: Taxmod Stock names the shops it asks
+     * (fourth argument of `taxmod_supplier_offers`, the firms' names, e.g. «Farnell Germany»); none named asks every shop.
+     *
+     * @param list<mixed> $shops
+     */
+    public static function asked(array $shops, string $merchant): bool
+    {
+        $merchant = mb_strtolower(trim($merchant));
+
+        foreach ($shops as $shop) {
+            $shop = mb_strtolower(trim((string) $shop));
+
+            if ($shop === $merchant || str_starts_with($shop, $merchant . ' ')) {
+                return true;
+            }
+        }
+
+        return $shops === [];
+    }
+
+    /**
      * Farnell's offers appended to those of other suppliers; without a key or on a refusal there are none, and the reason
      * goes along under `errors` so the page can say it.
      *
      * @param array<string, mixed> $offers `list` of offers plus optional `errors` (merchant => text)
      * @return array<string, mixed>
      */
-    public static function offers(mixed $offers, string $query): array
+    public static function offers(mixed $offers, string $query, mixed $quantity = 1, mixed $shops = []): array
     {
         $offers = is_array($offers) ? $offers : [];
+
+        if (! self::asked(is_array($shops) ? $shops : [], \TaxApiFarnell\Core\FarnellSearch::MERCHANT)) {
+            return $offers;
+        }
         $key    = self::keys();
 
         if ($key->values() === null) {
